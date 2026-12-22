@@ -112,6 +112,11 @@ const formatWorker = (user, { self = false } = {}) => {
   if (self) {
     worker.email = user.email;
     worker.phone = user.phone;
+    worker.city = profile?.city || '';
+    worker.locality = profile?.locality || '';
+    worker.serviceAddress = profile?.serviceAddress || '';
+    worker.latitude = profile?.latitude ?? null;
+    worker.longitude = profile?.longitude ?? null;
   }
   return worker;
 };
@@ -208,7 +213,7 @@ exports.getWorkerById = async (req, res) => {
       }
     }
 
-    res.json({ success: true, worker: formatWorker(worker) });
+    res.json({ success: true, worker: formatWorker(worker, { self: Boolean(req.user && req.user.id === worker.id) }) });
   } catch (error) {
     console.error('[User Controller] getWorkerById error:', error);
     res.status(500).json({ success: false, message: 'Server error retrieving worker profile', error: error.message });
@@ -349,7 +354,10 @@ exports.updateProfile = async (req, res) => {
       });
     }
 
-    const { category, hourlyRate, experience, phone, skills, bio, availability, location, name } = req.body;
+    const {
+      category, hourlyRate, inspectionFee, experience, phone, skills, bio, availability,
+      location, name, city, locality, serviceAddress, serviceRadiusKm, latitude, longitude
+    } = req.body;
     // NOTE: 'rating' and 'reviewsCount' are intentionally excluded — they are managed only by reviewController.
     const userId = req.user.id;
     const user = await prisma.user.findUnique({
@@ -361,6 +369,23 @@ exports.updateProfile = async (req, res) => {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
+    const rawLat = latitude !== undefined ? latitude : (location && typeof location === 'object' ? location.latitude : undefined);
+    const rawLng = longitude !== undefined ? longitude : (location && typeof location === 'object' ? location.longitude : undefined);
+    const hasLat = rawLat !== undefined && rawLat !== null && rawLat !== '';
+    const hasLng = rawLng !== undefined && rawLng !== null && rawLng !== '';
+    if (hasLat !== hasLng) {
+      return res.status(400).json({ success: false, message: 'Latitude and longitude must be provided together.' });
+    }
+    let parsedLat = null;
+    let parsedLng = null;
+    if (hasLat) {
+      parsedLat = Number(rawLat);
+      parsedLng = Number(rawLng);
+      if (!Number.isFinite(parsedLat) || parsedLat < -90 || parsedLat > 90 || !Number.isFinite(parsedLng) || parsedLng < -180 || parsedLng > 180) {
+        return res.status(400).json({ success: false, message: 'Latitude or longitude is out of range.' });
+      }
+    }
+
     const userUpdate = {};
     if (name) userUpdate.name = String(name).trim();
     if (phone) userUpdate.phone = String(phone).trim();
@@ -370,17 +395,36 @@ exports.updateProfile = async (req, res) => {
       const categoryRecord = await ensureCategory(category);
       profileUpdate.primaryCategoryId = categoryRecord.id;
     }
-    if (hourlyRate !== undefined) profileUpdate.hourlyRate = Number(hourlyRate);
+    if (hourlyRate !== undefined && hourlyRate !== null && hourlyRate !== '' && Number.isFinite(Number(hourlyRate))) {
+      profileUpdate.hourlyRate = Math.max(0, Number(hourlyRate));
+    }
+    if (inspectionFee !== undefined && inspectionFee !== null && inspectionFee !== '' && Number.isFinite(Number(inspectionFee))) {
+      profileUpdate.inspectionFee = Math.max(0, Number(inspectionFee));
+    }
+    if (serviceRadiusKm !== undefined && serviceRadiusKm !== null && serviceRadiusKm !== '' && Number.isInteger(Number(serviceRadiusKm))) {
+      const rad = Number(serviceRadiusKm);
+      if (rad >= 1 && rad <= 100) profileUpdate.serviceRadiusKm = rad;
+    }
     if (bio !== undefined) profileUpdate.bio = String(bio).trim();
     if (experience !== undefined) {
       const match = String(experience).match(/\d+/);
       profileUpdate.experienceYears = match ? Number(match[0]) : 0;
     }
-    if (location !== undefined) {
-      profileUpdate.serviceAddress = typeof location === 'string' ? location : (location?.address || location || 'Nearby');
+    const locCity = city !== undefined ? city : (location && typeof location === 'object' ? location.city : undefined);
+    const locLocality = locality !== undefined ? locality : (location && typeof location === 'object' ? location.locality : undefined);
+    const locAddress = serviceAddress !== undefined
+      ? serviceAddress
+      : (typeof location === 'string' ? location : (location && typeof location === 'object' ? location.address : undefined));
+    if (typeof locCity === 'string' && locCity.trim()) profileUpdate.city = locCity.trim().slice(0, 80);
+    if (typeof locLocality === 'string' && locLocality.trim()) profileUpdate.locality = locLocality.trim().slice(0, 80);
+    if (typeof locAddress === 'string' && locAddress.trim()) {
+      profileUpdate.serviceAddress = locAddress.trim().slice(0, 300);
+    } else if (availability !== undefined && typeof availability === 'string' && availability.trim() && !user.workerProfile?.serviceAddress) {
+      profileUpdate.serviceAddress = availability.trim().slice(0, 300);
     }
-    if (availability !== undefined) {
-      profileUpdate.serviceAddress = profileUpdate.serviceAddress || String(availability).trim();
+    if (hasLat) {
+      profileUpdate.latitude = parsedLat;
+      profileUpdate.longitude = parsedLng;
     }
 
     const updatedUser = await prisma.user.update({
@@ -429,14 +473,7 @@ exports.updateProfile = async (req, res) => {
 
     const refreshedUser = await prisma.user.findUnique({
       where: { id: userId },
-      include: {
-        workerProfile: {
-          include: {
-            primaryCategory: true,
-            skills: true
-          }
-        }
-      }
+      include: WORKER_INCLUDE
     });
 
     const responseUser = refreshedUser && refreshedUser.workerProfile ? formatWorker(refreshedUser, { self: true }) : {

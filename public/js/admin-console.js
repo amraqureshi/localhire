@@ -96,8 +96,8 @@
       <h2 class="ac-h2">Money <a class="ac-fine" href="#/finance" style="margin-left:8px">Full financial dashboard →</a></h2>
       <div class="ac-banner ${m.payoutMode === 'ROUTE' ? 'ok' : 'warn'}">${E(m.payoutNote)}</div>
       <div class="ac-grid">${kpi('Gross service value', inr(m.grossServiceValue), 'The professionals\' service prices on payments captured in this period')}
-        ${kpi('LocalHire commission earned', inr(m.commissionEarned), `${E(m.commissionRatePercent)}% on jobs the customer confirmed. ${inr(m.commissionPending)} more is pending confirmation`, 'ok')}
-        ${kpi('Refunds', inr(m.refunds), 'Processed by Razorpay')}${kpi('Taxes held', inr(m.taxesHeld), 'Collected for the tax authority; not LocalHire revenue')}
+        ${kpi('HireNear commission earned', inr(m.commissionEarned), `${E(m.commissionRatePercent)}% on jobs the customer confirmed. ${inr(m.commissionPending)} more is pending confirmation`, 'ok')}
+        ${kpi('Refunds', inr(m.refunds), 'Processed by Razorpay')}${kpi('Taxes held', inr(m.taxesHeld), 'Collected for the tax authority; not HireNear revenue')}
         ${kpi('Outstanding worker settlements', inr(m.outstandingWorkerSettlements), `${inr(m.owedNotYetTransferred)} is confirmed and owed but NOT yet transferred`, m.outstandingWorkerSettlements ? 'warn' : '')}
         ${kpi('Actual worker payouts', inr(m.actualWorkerPayouts), 'Only what the payment provider reported settled', 'ok')}${kpi('Failed payouts', inr(m.failedPayouts), '', m.failedPayouts ? 'bad' : '')}</div>
       <h2 class="ac-h2">Bookings, last 30 days</h2><div class="ac-card"><div class="ac-chart" id="ov-chart"><div class="ac-skel"></div></div></div>`;
@@ -264,7 +264,7 @@
         ${kpi('Razorpay charges', f.gatewayFees.paymentsReported ? inr(f.gatewayFees.reported) : 'Not reported', `${num(f.gatewayFees.paymentsReported)} payment(s) reported a fee; ${num(f.gatewayFees.paymentsNotReported)} did not (not estimated)`)}</div>
       <h2 class="ac-h2">What the money is made of</h2>
       <div class="ac-grid">${kpi('Gross service value', inr(f.grossServiceValue), `${inr(f.serviceValueRefunded)} refunded → ${inr(f.netServiceValue)} net`)}${kpi('Platform fees', inr(f.platformFeesNet), `${inr(f.platformFeesCollected)} collected, ${inr(f.platformFeesRefunded)} refunded`)}${kpi('Taxes held', inr(f.taxesNet), f.taxNote)}</div>
-      <h2 class="ac-h2">LocalHire revenue</h2>
+      <h2 class="ac-h2">HireNear revenue</h2>
       <div class="ac-grid">${kpi('Configured commission', `${E(f.commission.configuredRatePercent)}%`, 'Deducted from each worker\'s service amount')}${kpi('Commission earned', inr(f.commission.earned), 'On jobs the customer confirmed, after refunds', 'ok')}${kpi('Commission pending', inr(f.commission.pending), 'Paid but not yet confirmed or in dispute: not earned')}
         ${kpi('Platform fees earned', inr(f.platformFeeRevenue.earned), `${inr(f.platformFeeRevenue.pending)} more pending`)}${kpi('Revenue earned', inr(f.localhireRevenueEarned), 'Commission + platform fees. Taxes are never revenue', 'ok')}</div>
       <h2 class="ac-h2">Worker settlements</h2>
@@ -272,7 +272,7 @@
         ${kpi('Owed, not yet transferred', inr(w.owedNotYetTransferred), f.payouts.railActive ? 'Waiting for payout' : 'Needs the external payout process')}${kpi('Pending confirmation', inr(w.byStatus.PENDING_COMPLETION.amount), `${num(w.byStatus.PENDING_COMPLETION.count)} job(s); plus ${inr(w.byStatus.BLOCKED.amount)} on hold`)}
         ${kpi('Payouts in progress', inr(w.byStatus.PAYOUT_PROCESSING.amount))}${kpi('Actual payouts completed', inr(w.actualPayoutsCompleted), `${num(w.actualPayoutsCount)} settled`, 'ok')}${kpi('Failed payouts', inr(w.failedPayouts), `${num(w.failedPayoutsCount)} failed`, w.failedPayouts ? 'bad' : '')}</div>
       <div class="ac-card"><h3>Reconciliation</h3><p class="ac-fine" style="margin-bottom:6px">${E(f.cash.note)}</p>
-        <dl class="ac-dl"><dt>Net cash received</dt><dd>${inr(rec.netCashReceived)}</dd><dt>= Worker net entitlement</dt><dd>${inr(rec.workerNetEntitlement)}</dd><dt>+ Commission (earned and pending)</dt><dd>${inr(rec.commission)}</dd><dt>+ Platform fees (net)</dt><dd>${inr(rec.platformFeesNet)}</dd><dt>+ Taxes held (net)</dt><dd>${inr(rec.taxesNet)}</dd><dt>Difference</dt><dd>${rec.difference === 0 ? badge('₹0.00: the books balance', 'ok') : badge(inr(rec.difference) + ' unexplained', 'bad')}</dd><dt>Paid out to workers so far</dt><dd>${inr(f.cash.paidOutToWorkers)}</dd><dt>Still held by LocalHire</dt><dd>${inr(f.cash.stillHeldByLocalHire)}</dd></dl></div>
+        <dl class="ac-dl"><dt>Net cash received</dt><dd>${inr(rec.netCashReceived)}</dd><dt>= Worker net entitlement</dt><dd>${inr(rec.workerNetEntitlement)}</dd><dt>+ Commission (earned and pending)</dt><dd>${inr(rec.commission)}</dd><dt>+ Platform fees (net)</dt><dd>${inr(rec.platformFeesNet)}</dd><dt>+ Taxes held (net)</dt><dd>${inr(rec.taxesNet)}</dd><dt>Difference</dt><dd>${rec.difference === 0 ? badge('₹0.00: the books balance', 'ok') : badge(inr(rec.difference) + ' unexplained', 'bad')}</dd><dt>Paid out to workers so far</dt><dd>${inr(f.cash.paidOutToWorkers)}</dd><dt>Still held by HireNear</dt><dd>${inr(f.cash.stillHeldByLocalHire)}</dd></dl></div>
       <h2 class="ac-h2">Professionals owed money</h2>
       ${owed.ok ? table([{ h: 'Professional', f: (x) => E(x.name) }, { h: 'Owed', num: true, f: (x) => inr(x.owed) }, { h: 'Processing', num: true, f: (x) => inr(x.processing) }, { h: 'Failed', num: true, f: (x) => inr(x.failed) }, { h: 'Total', num: true, f: (x) => `<b>${inr(x.total)}</b>` }, { h: 'Jobs', num: true, f: (x) => num(x.jobs) }], owed.data.workers, { emptyMsg: ['Nobody is owed money', 'Confirmed jobs appear here until they are paid out.'] }) : ''}
       <h2 class="ac-h2">Settlements</h2>
@@ -449,7 +449,7 @@
   function route() {
     const key = (window.location.hash.replace(/^#\/?/, '') || 'overview').split('?')[0];
     const [name, fn] = ROUTES[key] || ROUTES.overview;
-    title.textContent = name; document.title = `${name} | LocalHire Admin`;
+    title.textContent = name; document.title = `${name} | HireNear Admin`;
     document.querySelectorAll('#ac-nav a[data-r]').forEach((a) => { if (a.dataset.r === (ROUTES[key] ? key : 'overview')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     closeMenu(); fn();
   }

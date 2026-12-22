@@ -29,7 +29,7 @@
       try { data = await res.json(); } catch (e) { data = null; }
       return { ok: res.ok, status: res.status, data: data || {} };
     } catch (e) {
-      return { ok: false, status: 0, data: { message: 'Could not reach LocalHire. Check your connection and try again.' } };
+      return { ok: false, status: 0, data: { message: 'Could not reach HireNear. Check your connection and try again.' } };
     }
   }
 
@@ -181,7 +181,7 @@
           ${b ? breakdownTable(b) : ''}
           ${message ? `<div class="pay-note ${message.tone || ''}" role="alert">${esc(message.text)}</div>` : ''}
           ${quote.payable.ok
-            ? `<div class="pay-note">You pay LocalHire through Razorpay. The professional is paid after you confirm the job is done. Payment methods shown are those enabled for LocalHire.</div>
+            ? `<div class="pay-note">You pay HireNear through Razorpay. The professional is paid after you confirm the job is done. Payment methods shown are those enabled for HireNear.</div>
                <div class="pay-actions"><button class="pay-btn ghost" type="button" data-close>Not now</button><button class="pay-btn primary" type="button" data-pay autofocus>Pay ${inr(b.totalAmount)}</button></div>`
             : `<div class="pay-note warn" role="alert">${esc(quote.payable.reason)}</div><div class="pay-actions"><button class="pay-btn ghost" type="button" data-close autofocus>Close</button></div>`}`);
       };
@@ -234,7 +234,7 @@
         let sawFailure = null;
         let handled = false;
         const rzp = new window.Razorpay({
-          key: o.keyId, order_id: o.orderId, amount: o.amount, currency: o.currency, name: 'LocalHire',
+          key: o.keyId, order_id: o.orderId, amount: o.amount, currency: o.currency, name: 'HireNear',
           description: `Booking ${o.booking.bookingNumber}`, prefill: o.prefill, theme: { color: '#5b3df5' },
           handler: async (resp) => {
             handled = true;
@@ -297,7 +297,7 @@
   async function reportProblem({ bookingId }) {
     const a = await ask({
       title: 'Report a problem',
-      message: 'Describe what went wrong. The payment is put on hold and an LocalHire administrator will review it. This does not cancel the booking.',
+      message: 'Describe what went wrong. The payment is put on hold and a HireNear administrator will review it. This does not cancel the booking.',
       confirmText: 'Open dispute', danger: true,
       input: { label: 'What happened?', multiline: true, maxLength: 1000, placeholder: 'e.g. The tap is still leaking after the repair', validate: (v) => (v.trim().length < 10 ? 'Please describe the problem in at least 10 characters.' : null) }
     });
@@ -332,7 +332,7 @@
       let html = `<div class="pay-line">${lines.join('')}</div>`;
       if (s && s.status !== 'CANCELLED' && payment.paid) html += `<div class="pay-line"><span>Your earnings <b>${inr(s.netAmount)}</b></span>${settlementBadge(s.status)}</div>`;
       else if (s && s.status === 'CANCELLED') html += `<div class="pay-line">${settlementBadge('CANCELLED')}</div>`;
-      if (s && s.status === 'FAILED') html += '<div class="pay-hint">The payout failed. LocalHire has been alerted and will retry; no action is needed unless you are asked.</div>';
+      if (s && s.status === 'FAILED') html += '<div class="pay-hint">The payout failed. HireNear has been alerted and will retry; no action is needed unless you are asked.</div>';
       return html;
     }
     // customer

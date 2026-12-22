@@ -15,7 +15,7 @@
       const res = await fetch(base() + path, { method, headers: { 'Content-Type': 'application/json', ...(token() ? { Authorization: `Bearer ${token()}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
       let data = null; try { data = await res.json(); } catch (e) { data = null; }
       return { ok: res.ok, status: res.status, data: data || {} };
-    } catch (e) { return { ok: false, status: 0, data: { message: 'Could not reach LocalHire.' } }; }
+    } catch (e) { return { ok: false, status: 0, data: { message: 'Could not reach HireNear.' } }; }
   }
 
   const timeAgo = (d) => {
@@ -145,11 +145,11 @@
     const configured = Boolean(cfg.ok && cfg.data.supported);
     if (!pushSupported()) {
       const ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
-      return { supported: false, configured, permission: 'unsupported', subscribed: false, reason: ios ? 'On iPhone and iPad, browser notifications only work after you add LocalHire to your Home Screen (Share → Add to Home Screen) and open it from there.' : 'This browser does not support background notifications. You will still see updates here and in the app while it is open.' };
+      return { supported: false, configured, permission: 'unsupported', subscribed: false, reason: ios ? 'On iPhone and iPad, browser notifications only work after you add HireNear to your Home Screen (Share → Add to Home Screen) and open it from there.' : 'This browser does not support background notifications. You will still see updates here and in the app while it is open.' };
     }
     let subscribed = false;
     try { const reg = await navigator.serviceWorker.getRegistration('/'); subscribed = Boolean(reg && (await reg.pushManager.getSubscription())); } catch (e) { /* ignore */ }
-    return { supported: true, configured, permission: Notification.permission, subscribed, reason: configured ? null : 'Browser notifications are not switched on for this LocalHire server yet.' };
+    return { supported: true, configured, permission: Notification.permission, subscribed, reason: configured ? null : 'Browser notifications are not switched on for this HireNear server yet.' };
   }
 
   // MUST be called from a user gesture (a click): this is what shows the browser's permission prompt.
@@ -197,7 +197,7 @@
     if (Date.now() - dismissedAt < 30 * 86400000) return;
     const st = await pushState();
     if (!st.supported || !st.configured || st.permission !== 'default' || st.subscribed) return;
-    container.innerHTML = `<div class="cm-banner" role="region" aria-label="Browser notifications"><div><strong>Get alerts even when LocalHire is closed?</strong><span>Turn on browser notifications for booking updates and messages. You can change this any time.</span></div>
+    container.innerHTML = `<div class="cm-banner" role="region" aria-label="Browser notifications"><div><strong>Get alerts even when HireNear is closed?</strong><span>Turn on browser notifications for booking updates and messages. You can change this any time.</span></div>
       <div class="cm-banner-actions"><button type="button" class="cm-btn ghost" data-later>Not now</button><button type="button" class="cm-btn primary" data-on>Turn on</button></div></div>`;
     container.querySelector('[data-later]').addEventListener('click', () => { try { localStorage.setItem('lh_push_dismissed', String(Date.now())); } catch (e) { /* ignore */ } container.innerHTML = ''; });
     container.querySelector('[data-on]').addEventListener('click', async () => {

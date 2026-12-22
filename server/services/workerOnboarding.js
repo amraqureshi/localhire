@@ -43,6 +43,11 @@ const moneyIn = (value, max) => {
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 && n <= max ? Math.round(n * 100) / 100 : null;
 };
+const coordIn = (value, min, max) => {
+  if (value === '' || value === null || value === undefined) return null;
+  const n = Number(value);
+  return Number.isFinite(n) && n >= min && n <= max ? n : NaN;
+};
 const list = (value, maxItems, maxLen) => {
   if (!Array.isArray(value)) return [];
   const seen = new Set();
@@ -61,12 +66,19 @@ const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 // Returns { value, errors } for each step. `value` only holds sanitised, known keys.
 const STEP_VALIDATORS = {
   1: (input = {}) => {
+    const lat = coordIn(input.latitude, -90, 90);
+    const lng = coordIn(input.longitude, -180, 180);
+    const hasLat = lat !== null;
+    const hasLng = lng !== null;
+    const validCoords = hasLat && hasLng && !Number.isNaN(lat) && !Number.isNaN(lng);
     const value = {
       fullName: text(input.fullName, 100),
       phone: text(input.phone, 20),
       city: text(input.city, 80),
       locality: text(input.locality, 80),
-      address: text(input.address, 300)
+      address: text(input.address, 300),
+      latitude: validCoords ? lat : null,
+      longitude: validCoords ? lng : null
     };
     const errors = {};
     if (value.fullName.length < 2) errors.fullName = 'Enter your full name.';
@@ -74,6 +86,7 @@ const STEP_VALIDATORS = {
     if (value.city.length < 2) errors.city = 'Enter your city.';
     if (value.locality.length < 2) errors.locality = 'Enter your locality / area.';
     if (value.address.length < 10) errors.address = 'Enter your complete service address (at least 10 characters).';
+    if ((hasLat || hasLng) && !validCoords) errors.location = 'Provide both a valid latitude and longitude.';
     return { value, errors };
   },
   2: (input = {}) => {

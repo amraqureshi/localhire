@@ -79,7 +79,9 @@ const draftFromProfile = (user) => {
     phone: user.phone && user.phone !== PLACEHOLDER_PHONE ? user.phone : '',
     city: (p && p.city) || '',
     locality: (p && p.locality) || '',
-    address: (p && p.serviceAddress) || ''
+    address: (p && p.serviceAddress) || '',
+    latitude: p && p.latitude !== null && p.latitude !== undefined ? p.latitude : null,
+    longitude: p && p.longitude !== null && p.longitude !== undefined ? p.longitude : null
   };
   if (p) {
     draft.professional = {
@@ -115,7 +117,7 @@ const assertCanEdit = (user, onboarding) => {
       : 'Your application is being reviewed and cannot be edited right now.');
   }
   if (!status && user.workerProfile && user.workerProfile.verificationStatus === 'VERIFIED') {
-    throw httpError(409, 'Your profile is already verified by LocalHire. Use Edit Profile for routine changes.');
+    throw httpError(409, 'Your profile is already verified by HireNear. Use Edit Profile for routine changes.');
   }
 };
 
@@ -352,6 +354,7 @@ exports.submitOnboarding = async (req, res) => {
         serviceAddress: personal.address,
         city: personal.city,
         locality: personal.locality,
+        ...(personal.latitude !== null && personal.longitude !== null ? { latitude: personal.latitude, longitude: personal.longitude } : {}),
         verificationStatus: legacy
       };
       const profile = await tx.workerProfile.upsert({

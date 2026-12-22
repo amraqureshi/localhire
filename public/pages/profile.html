@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Professional profile | LocalHire</title>
+    <title>Professional profile | HireNear</title>
     <meta name="theme-color" content="#5b3df5">
     <link rel="stylesheet" href="../css/marketplace.css">
     <link rel="stylesheet" href="../css/comm.css">
@@ -66,7 +66,7 @@
             else root.innerHTML = `<div style="margin-top:16px">${LH.stateBox({ icon: 'users', error: true, title: 'We could not load this profile', text: e.message, action: '<button class="lh-btn lh-btn-ghost" type="button" onclick="location.reload()">Try again</button>' })}</div>`;
             return;
         }
-        document.title = `${worker.name} · ${worker.category} | LocalHire`;
+        document.title = `${worker.name} · ${worker.category} | HireNear`;
         if (u && u.role === 'Customer' && worker.isVerified) LH.recent.add(worker.id);
 
         const isSelf = u && u.id === worker.id;
@@ -105,7 +105,7 @@
                 ${canBook ? `<button class="lh-btn lh-btn-ghost lh-btn-block" type="button" id="btn-fav" style="margin-top:8px"></button>
                 <a class="lh-btn lh-btn-ghost lh-btn-block" style="margin-top:8px" href="chat.html?userId=${encodeURIComponent(worker.id)}">Message</a>` : ''}
                 <ul class="lh-help" style="list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px">
-                    <li>✓ Identity verified by LocalHire</li><li>✓ No payment is taken when you send a request</li><li>✓ Ratings only from completed bookings</li></ul></aside>`;
+                    <li>✓ Identity verified by HireNear</li><li>✓ No payment is taken when you send a request</li><li>✓ Ratings only from completed bookings</li></ul></aside>`;
         };
 
         root.innerHTML = `

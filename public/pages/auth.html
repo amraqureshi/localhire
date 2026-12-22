@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign In | LocalHire</title>
+    <title>Sign In | HireNear</title>
     <link rel="stylesheet" href="../css/style.css">
     <style>
         .auth-container {
@@ -262,7 +262,7 @@
                 document.getElementById('info-message').textContent = message;
                 infoFeedback.style.display = 'none';
                 infoResend.style.display = options.resend ? 'inline-flex' : 'none';
-                showPanel(infoPanel, 'LocalHire');
+                showPanel(infoPanel, 'HireNear');
             };
 
             loginTab.addEventListener('click', () => showTab('login'));
@@ -382,7 +382,7 @@
                 email_unverified: 'Your Google account email is not verified, so it cannot be used to sign in.',
                 account_conflict: 'This email is already linked to a different sign-in method. Log in with your email and password.',
                 account_disabled: 'This account has been deactivated.',
-                no_account: 'No LocalHire account exists for that Google account yet. Choose Sign Up, pick your account type, then continue with Google.',
+                no_account: 'No HireNear account exists for that Google account yet. Choose Sign Up, pick your account type, then continue with Google.',
                 provider_error: 'Google sign-in is temporarily unavailable. Please try again.',
                 server_error: 'Something went wrong during Google sign-in. Please try again.'
             };

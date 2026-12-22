@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LocalHire | Trusted local professionals near you</title>
+    <title>HireNear | Trusted local professionals near you</title>
     <meta name="description" content="Book identity-verified local professionals: electricians, plumbers, tutors, cleaners and more.">
     <meta name="theme-color" content="#5b3df5">
     <link rel="stylesheet" href="../css/marketplace.css">
@@ -75,7 +75,7 @@
                 <div class="lh-grid cols-3" id="recent-list"></div>
             </section>
 
-            <p class="lh-footer">Professionals shown here have passed LocalHire identity verification. Ratings come only from customers who completed a booking.</p>
+            <p class="lh-footer">Professionals shown here have passed HireNear identity verification. Ratings come only from customers who completed a booking.</p>
         </div>
     </main>
 
@@ -172,7 +172,7 @@
                 if (home.services.length) {
                     show('#sec-services', true);
                     $('#h-services').textContent = home.servicesSource === 'popular' ? 'Popular services' : 'Services you can book';
-                    $('#services-note').textContent = home.servicesSource === 'popular' ? 'Most booked on LocalHire.' : 'From the LocalHire service catalogue.';
+                    $('#services-note').textContent = home.servicesSource === 'popular' ? 'Most booked on HireNear.' : 'From the HireNear service catalogue.';
                     $('#services-list').innerHTML = home.services.map((s) => `<a class="lh-card lh-bk" href="category.html?category=${encodeURIComponent(s.category.slug)}&q=${encodeURIComponent(s.title)}">
                         <span class="lh-status">${esc(s.category.name)}</span><strong>${esc(s.title)}</strong>
                         <span class="lh-help">${s.bookings ? `${s.bookings} ${s.bookings === 1 ? 'booking' : 'bookings'}` : 'Find a professional'}</span></a>`).join('');

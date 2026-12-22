@@ -227,7 +227,7 @@ exports.approve = async (req, res) => {
       await tx.workerVerificationEvent.create({ data: { onboardingId: onboarding.id, actorId: req.user.id, actorRole: 'ADMIN', action: 'APPROVED', fromStatus: onboarding.status, toStatus: 'VERIFIED', reason: notes } });
     });
     await audit(req, 'WORKER_VERIFIED', onboarding, { previousStatus: onboarding.status, newStatus: 'VERIFIED', notes });
-    await notify(onboarding.userId, 'You are verified', 'Your LocalHire worker profile has been verified. The verified badge is now shown on your profile.');
+    await notify(onboarding.userId, 'You are verified', 'Your HireNear worker profile has been verified. The verified badge is now shown on your profile.');
     res.json({ success: true, status: 'VERIFIED' });
   } catch (error) {
     sendError(res, error, 'approving worker');

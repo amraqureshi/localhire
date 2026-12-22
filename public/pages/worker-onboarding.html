@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Worker Onboarding | LocalHire</title>
+    <title>Worker Onboarding | HireNear</title>
     <link rel="stylesheet" href="../css/style.css">
     <style>
         .stepper { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
@@ -103,6 +103,14 @@
                     <textarea class="input-control" id="address" rows="3" maxlength="300" placeholder="House / shop number, street, landmark, PIN code"></textarea>
                     <div id="err-address" class="field-error"></div>
                 </div>
+                <div class="input-group" style="margin-top:1.25rem;">
+                    <label class="input-label">Service area coordinates (optional, helps nearby search)</label>
+                    <div class="flex gap-3 flex-wrap items-center">
+                        <button type="button" id="btn-onb-gps" class="btn btn-outline" style="padding:0.45rem 0.9rem; font-size:0.85rem;">Use current GPS</button>
+                        <button type="button" id="btn-onb-geocode" class="btn btn-outline" style="padding:0.45rem 0.9rem; font-size:0.85rem;">Locate from city &amp; locality</button>
+                        <span id="onb-loc-status" class="text-muted" style="font-size:0.82rem;"></span>
+                    </div>
+                </div>
             </section>
 
             <!-- STEP 2: PROFESSIONAL -->
@@ -149,7 +157,7 @@
                 <div class="notice info">
                     <strong>How we handle your documents.</strong> Upload <em>one</em> government-issued photo ID. Any of these is accepted: passport, driving licence, voter ID, PAN card or another government photo ID.
                     <strong>We do not require Aadhaar.</strong> If you choose to use it, upload a <em>masked</em> copy that hides the first 8 digits. Never type an ID number anywhere on this site.
-                    Documents are stored privately, are visible only to LocalHire verification staff, and are never shown to customers.
+                    Documents are stored privately, are visible only to HireNear verification staff, and are never shown to customers.
                 </div>
 
                 <div class="grid grid-cols-1 md-grid-cols-2 gap-6" style="align-items:end;">
@@ -215,7 +223,7 @@
                 <div id="review"></div>
                 <label style="display:flex; gap:0.6rem; margin-top:0.5rem; font-size:0.9rem; align-items:flex-start;">
                     <input type="checkbox" id="declaration" style="margin-top:0.2rem;">
-                    <span>I confirm that these details are accurate and I consent to LocalHire reviewing my documents to verify my identity.</span>
+                    <span>I confirm that these details are accurate and I consent to HireNear reviewing my documents to verify my identity.</span>
                 </label>
                 <div id="err-declaration" class="field-error"></div>
                 <div id="submit-problems" class="notice warn" style="display:none; margin-top:1rem;"></div>
@@ -233,6 +241,7 @@
     </main>
 
     <script src="../js/data.js"></script>
+    <script src="../js/geo.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/app.js"></script>
     <script>
@@ -251,6 +260,15 @@
         let state = null;      // server onboarding state
         let categories = [];
         let step = 1;
+        let stepCoords = { latitude: null, longitude: null };
+        const updateCoordStatus = (msg) => {
+            const el = $('onb-loc-status');
+            if (!el) return;
+            if (msg) { el.textContent = msg; return; }
+            el.textContent = (stepCoords.latitude !== null && stepCoords.longitude !== null)
+                ? 'Service area coordinates saved.'
+                : 'Not pinned yet (optional).';
+        };
 
         const toast = (message) => {
             const el = $('toast'); el.textContent = message; el.style.display = 'block';
@@ -279,7 +297,7 @@
             } else if (s === 'RESUBMISSION_REQUIRED' || s === 'REJECTED') {
                 html = `<div class="notice warn"><strong>${s === 'REJECTED' ? 'Your application was not approved.' : 'We need a few changes.'}</strong><br>${escapeHTML(state.decisionReason || '')}<br><span class="text-muted">Update the details or documents below, then submit again.</span></div>`;
             } else if (!state.canEdit && state.legacyVerificationStatus === 'VERIFIED') {
-                html = `<div class="notice info"><strong>Already verified.</strong> Your existing profile is verified by LocalHire. <a href="worker-dashboard.html">Go to your dashboard</a>.</div>`;
+                html = `<div class="notice info"><strong>Already verified.</strong> Your existing profile is verified by HireNear. <a href="worker-dashboard.html">Go to your dashboard</a>.</div>`;
             }
             box.innerHTML = html;
         }
@@ -336,6 +354,11 @@
             $('city').value = p.city || '';
             $('locality').value = p.locality || '';
             $('address').value = p.address || '';
+            stepCoords = {
+                latitude: p.latitude !== null && p.latitude !== undefined ? Number(p.latitude) : null,
+                longitude: p.longitude !== null && p.longitude !== undefined ? Number(p.longitude) : null
+            };
+            updateCoordStatus();
             $('categoryId').value = pr.categoryId || '';
             $('experienceYears').value = pr.experienceYears ?? '';
             $('skills').value = (pr.skills || []).join(', ');
@@ -401,7 +424,10 @@
         // ── Collecting ──────────────────────────────────────────────────────────
         function collectAll() {
             return {
-                personal: { fullName: $('fullName').value, phone: $('phone').value, city: $('city').value, locality: $('locality').value, address: $('address').value },
+                personal: {
+                    fullName: $('fullName').value, phone: $('phone').value, city: $('city').value, locality: $('locality').value, address: $('address').value,
+                    ...(stepCoords.latitude !== null && stepCoords.longitude !== null ? { latitude: stepCoords.latitude, longitude: stepCoords.longitude } : {})
+                },
                 professional: {
                     categoryId: $('categoryId').value, experienceYears: $('experienceYears').value === '' ? null : Number($('experienceYears').value),
                     skills: csv($('skills').value), description: $('description').value, previousExperience: $('previousExperience').value, languages: csv($('languages').value)
@@ -511,6 +537,40 @@
         $('description').addEventListener('input', () => { $('description-count').textContent = $('description').value.length; });
         $('categoryId').addEventListener('change', () => renderExtraCategories(collectAll().service.additionalCategoryIds));
 
+        const geocodeCityLocality = async () => {
+            const q = [$('locality').value.trim(), $('city').value.trim()].filter(Boolean).join(', ');
+            if (q.length < 3) return false;
+            try {
+                const url = `https://nominatim.openstreetmap.org/search?${new URLSearchParams({ format: 'jsonv2', limit: '1', q })}`;
+                const list = window.LocalHireGeo ? await window.LocalHireGeo.fetchJson(url) : await fetch(url).then((r) => r.json());
+                if (Array.isArray(list) && list.length && Number.isFinite(Number(list[0].lat)) && Number.isFinite(Number(list[0].lon))) {
+                    stepCoords = { latitude: Number(list[0].lat), longitude: Number(list[0].lon) };
+                    updateCoordStatus(`Area pinned (${q}).`);
+                    return true;
+                }
+            } catch (e) { /* optional geocoder */ }
+            return false;
+        };
+
+        $('btn-onb-gps').addEventListener('click', () => {
+            if (!navigator.geolocation) { updateCoordStatus('Geolocation not supported in this browser.'); return; }
+            updateCoordStatus('Getting GPS location…');
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    stepCoords = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+                    updateCoordStatus('GPS location pinned.');
+                },
+                () => updateCoordStatus('Could not read GPS. Try locating from city & locality.'),
+                { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
+            );
+        });
+        $('btn-onb-geocode').addEventListener('click', async () => {
+            updateCoordStatus('Looking up city & locality…');
+            const ok = await geocodeCityLocality();
+            if (!ok) updateCoordStatus('Could not locate that area. You can continue without pinning.');
+        });
+        $('locality').addEventListener('blur', () => { if (stepCoords.latitude === null) geocodeCityLocality(); });
+
         // ── Boot ────────────────────────────────────────────────────────────────
         // Refresh only the document list/status so unsaved edits elsewhere on the form are never overwritten.
         async function refreshDocs() {
@@ -532,6 +592,7 @@
             const inputs = $('wizard').querySelectorAll('input:not(#email), select, textarea');
             inputs.forEach((i) => { i.disabled = locked(); });
             $('photo-input').disabled = locked(); $('doc-file').disabled = locked(); $('doc-upload').disabled = locked();
+            $('btn-onb-gps').disabled = locked(); $('btn-onb-geocode').disabled = locked();
             go(keepStep);
         }
 

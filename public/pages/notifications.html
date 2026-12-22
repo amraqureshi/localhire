@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notifications | LocalHire</title>
+    <title>Notifications | HireNear</title>
     <meta name="theme-color" content="#5b3df5">
     <link rel="stylesheet" href="../css/marketplace.css">
     <link rel="stylesheet" href="../css/comm.css">
@@ -97,14 +97,14 @@
             const card = $('#push-card'); const text = $('#push-text'); const actions = $('#push-actions');
             card.hidden = false; actions.innerHTML = '';
             if (!st.supported) { text.textContent = st.reason; return; }
-            if (!st.configured) { text.textContent = 'Browser notifications are not switched on for this LocalHire server yet. You will still see updates here and in the app while it is open.'; return; }
-            if (st.permission === 'denied') { text.textContent = 'Notifications are blocked for LocalHire in your browser settings. Allow them there (usually the lock icon next to the address bar), then come back and turn them on.'; return; }
+            if (!st.configured) { text.textContent = 'Browser notifications are not switched on for this HireNear server yet. You will still see updates here and in the app while it is open.'; return; }
+            if (st.permission === 'denied') { text.textContent = 'Notifications are blocked for HireNear in your browser settings. Allow them there (usually the lock icon next to the address bar), then come back and turn them on.'; return; }
             if (st.subscribed && st.permission === 'granted') {
-                text.textContent = 'On for this device. You will get an alert for new booking activity and messages even when LocalHire is closed, as long as your browser is running and allows it.';
+                text.textContent = 'On for this device. You will get an alert for new booking activity and messages even when HireNear is closed, as long as your browser is running and allows it.';
                 actions.innerHTML = '<button type="button" class="cm-btn ghost" id="push-off">Turn off on this device</button>';
                 $('#push-off').addEventListener('click', async () => { await N.disablePush(); paintPush(); });
             } else {
-                text.textContent = 'Get an alert on this device when a booking changes or a message arrives, even when LocalHire is closed. Your browser will ask for permission when you press the button.';
+                text.textContent = 'Get an alert on this device when a booking changes or a message arrives, even when HireNear is closed. Your browser will ask for permission when you press the button.';
                 actions.innerHTML = '<button type="button" class="cm-btn primary" id="push-on">Turn on browser notifications</button><span id="push-msg" role="status" class="lh-help"></span>';
                 $('#push-on').addEventListener('click', async () => { $('#push-on').disabled = true; const r = await N.enablePush(); if (r.ok) paintPush(); else { $('#push-on').disabled = false; $('#push-msg').textContent = r.message; } });
             }

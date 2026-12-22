@@ -60,7 +60,7 @@ const notify = async ({ userId, type, title, message, bookingId = null, category
     const row = await prisma.notification.create({
       data: {
         userId: String(userId), type: safeType, category: category && CATEGORIES.includes(category) ? category : categoryFor(safeType),
-        title: String(title || 'LocalHire update').trim().slice(0, 140), message: String(message || 'You have a new update.').trim().slice(0, 1000),
+        title: String(title || 'HireNear update').trim().slice(0, 140), message: String(message || 'You have a new update.').trim().slice(0, 1000),
         bookingId: bookingId ? String(bookingId) : null, linkUrl
       }
     });

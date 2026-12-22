@@ -6,6 +6,8 @@ const dotenv = require('dotenv');
 dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 
 const prisma = require('../config/prisma');
+const { Prisma } = require('@prisma/client');
+const { getPostgisSchema } = require('../services/workerDiscovery');
 
 test('Phase 4: GPS Location, Worker Discovery & Geospatial Queries', async (t) => {
   let customerUser = null;
@@ -158,6 +160,7 @@ test('Phase 4: GPS Location, Worker Discovery & Geospatial Queries', async (t) =
   await t.test('PostGIS ST_DWithin and ST_Distance geospatial discovery query execution', async () => {
     // Query nearby available workers using ST_DWithin / ST_Distance
     const searchRadiusMeters = 20000; // 20 km
+    const pg = Prisma.raw(await getPostgisSchema());
 
     const results = await prisma.$queryRaw`
       SELECT 
@@ -170,9 +173,9 @@ test('Phase 4: GPS Location, Worker Discovery & Geospatial Queries', async (t) =
         wp."verificationStatus",
         sc."name" as "categoryName",
         ROUND(
-          (ST_Distance(
+          (${pg}.ST_Distance(
             wl."location",
-            ST_SetSRID(ST_MakePoint(${baseLng}, ${baseLat}), 4326)::geography
+            ${pg}.ST_SetSRID(${pg}.ST_MakePoint(${baseLng}, ${baseLat}), 4326)::${pg}.geography
           ) / 1000.0)::numeric,
           2
         ) as "distanceKm"
@@ -183,9 +186,9 @@ test('Phase 4: GPS Location, Worker Discovery & Geospatial Queries', async (t) =
       WHERE wl."isAvailable" = true
         AND wl."sharingEnabled" = true
         AND wl."location" IS NOT NULL
-        AND ST_DWithin(
+        AND ${pg}.ST_DWithin(
           wl."location",
-          ST_SetSRID(ST_MakePoint(${baseLng}, ${baseLat}), 4326)::geography,
+          ${pg}.ST_SetSRID(${pg}.ST_MakePoint(${baseLng}, ${baseLat}), 4326)::${pg}.geography,
           ${searchRadiusMeters}
         )
       ORDER BY "distanceKm" ASC;
@@ -205,6 +208,7 @@ test('Phase 4: GPS Location, Worker Discovery & Geospatial Queries', async (t) =
       data: { isAvailable: false }
     });
 
+    const pg = Prisma.raw(await getPostgisSchema());
     const results = await prisma.$queryRaw`
       SELECT u."id"
       FROM "WorkerLocation" wl
@@ -212,9 +216,9 @@ test('Phase 4: GPS Location, Worker Discovery & Geospatial Queries', async (t) =
       JOIN "User" u ON wp."userId" = u."id"
       WHERE wl."isAvailable" = true
         AND wl."sharingEnabled" = true
-        AND ST_DWithin(
+        AND ${pg}.ST_DWithin(
           wl."location",
-          ST_SetSRID(ST_MakePoint(${baseLng}, ${baseLat}), 4326)::geography,
+          ${pg}.ST_SetSRID(${pg}.ST_MakePoint(${baseLng}, ${baseLat}), 4326)::${pg}.geography,
           20000
         );
     `;

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Profile | LocalHire</title>
+    <title>Edit Profile | HireNear</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
@@ -71,19 +71,13 @@
                 </div>
                 
                 <div class="form-group">
-                    <label class="form-label" for="hourlyRate">Hourly Rate ($)</label>
-                    <input type="number" id="hourlyRate" class="input-control" min="5" max="500" placeholder="e.g. 45" required>
+                    <label class="form-label" for="hourlyRate">Hourly Rate (₹)</label>
+                    <input type="number" id="hourlyRate" class="input-control" min="0" max="100000" placeholder="e.g. 500" required>
                 </div>
                 
                 <div class="form-group">
-                    <label class="form-label" for="experience">Experience Level</label>
-                    <select id="experience" class="input-control" required style="background-color: var(--bg-dark);">
-                        <option value="">Select level...</option>
-                        <option value="Entry (0-2 years)">Entry (0-2 years)</option>
-                        <option value="Intermediate (3-5 years)">Intermediate (3-5 years)</option>
-                        <option value="Expert (5+ years)">Expert (5+ years)</option>
-                        <option value="Master (10+ years)">Master (10+ years)</option>
-                    </select>
+                    <label class="form-label" for="experience">Experience (Years)</label>
+                    <input type="number" id="experience" class="input-control" min="0" max="60" placeholder="e.g. 3" required>
                 </div>
                 
                 <div class="form-group">
@@ -102,10 +96,21 @@
                 <textarea id="bio" class="input-control" rows="4" placeholder="Tell customers about your experience, approach, and why they should hire you..." required></textarea>
             </div>
 
+            <div class="grid grid-cols-1 md-grid-cols-2 gap-6" style="margin-bottom: 2rem;">
+                <div class="form-group">
+                    <label class="form-label" for="city">City</label>
+                    <input type="text" id="city" class="input-control" placeholder="e.g. Belagavi" maxlength="80">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="locality">Locality / Area</label>
+                    <input type="text" id="locality" class="input-control" placeholder="e.g. Tilakwadi" maxlength="80">
+                </div>
+            </div>
+
             <div class="grid grid-cols-1 md-grid-cols-2 gap-6" style="margin-bottom: 3rem;">
                 <div class="form-group">
-                    <label class="form-label" for="availability">Availability</label>
-                    <input type="text" id="availability" class="input-control" placeholder="e.g. Available Mon-Fri, or Available Today" required>
+                    <label class="form-label" for="availability">Service Address</label>
+                    <input type="text" id="availability" class="input-control" placeholder="e.g. Tilakwadi, Belagavi" required>
                 </div>
 
                 <div class="form-group relative">
@@ -147,7 +152,7 @@
             // Categories come from the database (one source), the static options are only a fallback
             await window.localHireCategories.fill(document.getElementById('category'));
 
-            const user = window.localHireApp.getCurrentUser();
+            let user = window.localHireApp.getCurrentUser();
             
             if (!user) {
                 window.location.href = 'auth.html';
@@ -160,14 +165,27 @@
                 return;
             }
 
+            try {
+                const freshProfile = await window.localHireAPI.getWorkerById(user.id);
+                if (freshProfile) user = { ...user, ...freshProfile };
+            } catch (e) { /* keep session user */ }
+
             // Pre-fill existing data if any
             if (user.category) document.getElementById('category').value = user.category;
-            if (user.hourlyRate) document.getElementById('hourlyRate').value = user.hourlyRate;
-            if (user.experience) document.getElementById('experience').value = user.experience;
+            if (user.hourlyRate !== undefined && user.hourlyRate !== null) document.getElementById('hourlyRate').value = user.hourlyRate;
+            if (user.experienceYears !== undefined && user.experienceYears !== null) document.getElementById('experience').value = user.experienceYears;
+            else if (user.experience) {
+                const m = String(user.experience).match(/\d+/);
+                if (m) document.getElementById('experience').value = m[0];
+            }
             if (user.phone) document.getElementById('phone').value = user.phone;
             if (user.skills && user.skills.length > 0) document.getElementById('skills').value = user.skills.join(', ');
             if (user.bio) document.getElementById('bio').value = user.bio;
-            if (user.availability) document.getElementById('availability').value = user.availability;
+            if (user.city) document.getElementById('city').value = user.city;
+            if (user.locality) document.getElementById('locality').value = user.locality;
+            if (user.serviceAddress) document.getElementById('availability').value = user.serviceAddress;
+            else if (user.serviceArea) document.getElementById('availability').value = user.serviceArea;
+            else if (user.availability) document.getElementById('availability').value = user.availability;
 
             // Avatar Preview & Upload Logic
             const avatarPreview = document.getElementById('avatar-preview');
@@ -371,6 +389,10 @@
 
                 if (submitButton.disabled) return;
 
+                if (availableInput.checked && !sharingInput.checked) {
+                    sharingInput.checked = true;
+                }
+
                 if (sharingInput.checked && availableInput.checked && !capturedLocation) {
                     try {
                         await captureLocation();
@@ -381,6 +403,9 @@
                     }
                 }
 
+                const cityVal = document.getElementById('city').value.trim();
+                const localityVal = document.getElementById('locality').value.trim();
+                const addrVal = document.getElementById('availability').value.trim();
                 const updates = {
                     category: document.getElementById('category').value,
                     hourlyRate: parseFloat(document.getElementById('hourlyRate').value),
@@ -388,8 +413,11 @@
                     phone: document.getElementById('phone').value,
                     skills: document.getElementById('skills').value.split(',').map(s => s.trim()).filter(s => s),
                     bio: document.getElementById('bio').value,
-                    availability: document.getElementById('availability').value,
-                    location: 'Nearby'
+                    city: cityVal,
+                    locality: localityVal,
+                    serviceAddress: addrVal,
+                    location: addrVal || [localityVal, cityVal].filter(Boolean).join(', ') || 'Nearby',
+                    ...(capturedLocation ? { latitude: capturedLocation.latitude, longitude: capturedLocation.longitude } : {})
                 };
 
                 submitButton.disabled = true;

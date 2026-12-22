@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verification & payments | LocalHire Admin</title>
+    <title>Verification & payments | HireNear Admin</title>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/payments.css">
     <style>
@@ -1095,7 +1095,7 @@
             box.className = 'pay-note ' + (d.razorpayConfigured && d.webhookSecretConfigured ? 'info' : 'warn');
             box.innerHTML = escapeHTML(parts.join(' · ')) + '<br>' + (d.routeEnabledInConfig
                 ? 'Payout mode: <b>Razorpay Route</b>. Professionals are paid through linked accounts (unverified against live Razorpay).'
-                : 'Payout mode: <b>ledger only</b>. Earnings are recorded as owed to professionals; no payouts are made or simulated by LocalHire.');
+                : 'Payout mode: <b>ledger only</b>. Earnings are recorded as owed to professionals; no payouts are made or simulated by HireNear.');
         }
 
         function pmWire() {

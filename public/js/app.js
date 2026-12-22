@@ -81,7 +81,7 @@ function createWorkerCard(worker, relativePath = '') {
       <div class="flex items-center gap-4">
         <img src="${safeAvatar}" alt="${safeName}" style="width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--primary); padding: 2px; object-fit: cover; box-shadow: 0 4px 12px rgba(94, 234, 212, 0.2);">
         <div>
-          <h3 style="margin-bottom: 0; font-family: 'DM Serif Display', serif; font-size: 1.25rem;">${safeName}${worker.isVerified ? ' <span class="badge badge-verified" title="Identity and documents verified by LocalHire" style="vertical-align: middle; font-family: inherit;">✓ Verified</span>' : ''}</h3>
+          <h3 style="margin-bottom: 0; font-family: 'DM Serif Display', serif; font-size: 1.25rem;">${safeName}${worker.isVerified ? ' <span class="badge badge-verified" title="Identity and documents verified by HireNear" style="vertical-align: middle; font-family: inherit;">✓ Verified</span>' : ''}</h3>
           <p class="text-muted" style="margin-bottom: 0.35rem; font-size: 0.85rem;">${safeCategory} • ${safeExperience}</p>
           <div class="flex items-center gap-1">
             ${renderRatingSummary(worker)}
@@ -232,7 +232,7 @@ function renderNavbar(targetElementId, currentPath = '') {
       <div class="container flex justify-between items-center" style="padding: 1rem 1.5rem;">
         <a href="${homeLink}" class="nav-brand flex items-center gap-2" style="text-decoration: none;">
           <svg class="icon" style="color: var(--primary); width: 28px; height: 28px;" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-          <span class="text-gradient font-bold" style="font-size: 1.25rem;">LocalHire</span>
+          <span class="text-gradient font-bold" style="font-size: 1.25rem;">HireNear</span>
         </a>
         
         <div class="nav-links flex gap-6 hidden md-flex">

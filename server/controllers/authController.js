@@ -463,7 +463,7 @@ exports.verifyEmail = async (req, res) => {
       }
     }
     if (!user) {
-      return res.status(404).json({ success: false, message: 'No LocalHire account matches this verification link.' });
+      return res.status(404).json({ success: false, message: 'No HireNear account matches this verification link.' });
     }
     if (user.isActive === false) {
       return res.status(403).json({ success: false, message: 'This account has been deactivated.' });
@@ -546,7 +546,7 @@ exports.resetPassword = async (req, res) => {
 
     let user = await prisma.user.findUnique({ where: { supabaseAuthId: authUser.id } });
     if (!user) {
-      return res.status(404).json({ success: false, message: 'No LocalHire account matches this reset link.' });
+      return res.status(404).json({ success: false, message: 'No HireNear account matches this reset link.' });
     }
 
     const { error } = await supabaseConfig.supabaseAdmin.auth.admin.updateUserById(authUser.id, { password });

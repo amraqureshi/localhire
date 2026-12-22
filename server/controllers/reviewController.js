@@ -45,5 +45,5 @@ exports.getReceived = handle(async (req, res) => {
 // @access  Private (Worker)
 exports.reportReview = handle(async (req, res) => {
   const report = await reviews.reportReview({ reviewId: req.params.id, reporterId: req.user.id, reason: req.body && req.body.reason, details: req.body && req.body.details });
-  res.status(201).json({ success: true, message: 'Thank you. A LocalHire moderator will look at this review. It stays visible until a decision is made.', report });
+  res.status(201).json({ success: true, message: 'Thank you. A HireNear moderator will look at this review. It stays visible until a decision is made.', report });
 });

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Jobs | LocalHire</title>
+    <title>My Jobs | HireNear</title>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/payments.css">
     <link rel="stylesheet" href="../css/comm.css">
@@ -193,7 +193,7 @@
                     } else if (st === 'AWAITING_CUSTOMER_CONFIRMATION') {
                         actionButtons = row(`${money}<span class="pay-badge info">Waiting for the customer to confirm completion</span>${payment && payment.paid ? btn('ghost', `data-act="dispute" data-booking-id="${bid}"`, 'Report a problem') : ''}`);
                     } else if (st === 'DISPUTED') {
-                        actionButtons = row(`${money}<span class="pay-badge warn">Dispute under review by LocalHire</span>`);
+                        actionButtons = row(`${money}<span class="pay-badge warn">Dispute under review by HireNear</span>`);
                     } else if (st === 'COMPLETED' || st === 'CANCELLED') {
                         actionButtons = money ? row(money) : '';
                     }
@@ -221,7 +221,7 @@
                     } else if (paid && (st === 'CONFIRMED' || st === 'DISPATCHED')) {
                         actionButtons = row(`${money}${act('CANCELLED', 'danger', 'Cancel booking')}<div class="pay-hint">${cancelNote}</div>`);
                     } else if (st === 'DISPUTED') {
-                        actionButtons = row(`${money}<span class="pay-badge warn">Dispute under review by LocalHire. Payment is on hold.</span>`);
+                        actionButtons = row(`${money}<span class="pay-badge warn">Dispute under review by HireNear. Payment is on hold.</span>`);
                     } else if (st === 'COMPLETED') {
                         actionButtons = row(`${money || '<span class="pay-badge ok">Completed</span>'}<a class="pay-btn ghost sm" href="payments.html">View transaction</a>`);
                     } else if (money) {
@@ -530,7 +530,7 @@
                     const act = el.getAttribute('data-act');
                     const original = el.innerHTML;
                     const setBusy = (on) => { el.disabled = on; if (on) el.textContent = 'Please wait…'; else el.innerHTML = original; };
-                    const report = async (text) => { await PAY.ask({ title: 'LocalHire', message: PAY.esc(text), confirmText: 'OK', cancelText: 'Close' }); };
+                    const report = async (text) => { await PAY.ask({ title: 'HireNear', message: PAY.esc(text), confirmText: 'OK', cancelText: 'Close' }); };
 
                     if (act === 'pay') {
                         await PAY.openPayModal({ bookingId, onDone: () => window.location.reload() });

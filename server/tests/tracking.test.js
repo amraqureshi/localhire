@@ -10,6 +10,8 @@ process.env.NODE_ENV = 'test';
 process.env.TRACKING_RATE_LIMIT_MAX = '100000';
 
 const prisma = require('../config/prisma');
+const { Prisma } = require('@prisma/client');
+const { getPostgisSchema } = require('../services/workerDiscovery');
 const { signSessionToken } = require('../services/authTokens');
 const { activeTracking } = require('../trackingState');
 const tracking = require('../services/trackingService');
@@ -156,7 +158,8 @@ test('worker online/offline: fix is stored with accuracy and PostGIS point; offl
   r = await patch({ sharingEnabled: true, isAvailable: true, ...PRECISE, accuracy: 18.5, timestamp: Date.now() - 2000 });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   assert.equal(r.data.location.accuracyMeters, 18.5);
-  const [pt] = await prisma.$queryRaw`SELECT ST_Y("location"::geometry) AS lat, ST_X("location"::geometry) AS lng FROM "WorkerLocation" WHERE "workerProfileId" = ${w.profile.id}`;
+  const pg = Prisma.raw(await getPostgisSchema());
+  const [pt] = await prisma.$queryRaw`SELECT ${pg}.ST_Y("location"::${pg}.geometry) AS lat, ${pg}.ST_X("location"::${pg}.geometry) AS lng FROM "WorkerLocation" WHERE "workerProfileId" = ${w.profile.id}`;
   assert.ok(Math.abs(pt.lat - PRECISE.latitude) < 1e-6 && Math.abs(pt.lng - PRECISE.longitude) < 1e-6, 'PostGIS point follows the stored fix');
   const mine = await api('GET', '/api/users/location', { token: w.token });
   assert.equal(mine.data.isFresh, true); assert.equal(mine.data.location.accuracyMeters, 18.5); assert.equal(mine.data.maxAccuracyMeters, 2000);

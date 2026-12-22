@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Worker Dashboard | LocalHire</title>
+    <title>Worker Dashboard | HireNear</title>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/payments.css">
     <link rel="stylesheet" href="../css/comm.css">
@@ -73,7 +73,7 @@
                 box.innerHTML = (sum.count ? `<div class="stat">${Number(sum.average).toFixed(1)} ★ <span class="stat-label">${sum.count} ${sum.count === 1 ? 'review' : 'reviews'} count towards your rating</span></div>` : '<p class="empty">No reviews yet. They appear here after customers rate completed jobs. No rating is shown until then.</p>')
                     + `<div id="rev-items">${state.items.map(card).join('')}</div>`
                     + (state.page < state.pages ? '<button type="button" class="btn btn-outline" id="rev-more" style="margin-top:0.75rem;">Show more</button>' : '')
-                    + '<p class="text-muted" style="font-size:0.75rem; margin-top:0.75rem;">Reviews cannot be edited or deleted. If one is abusive or false, report it and a LocalHire moderator will decide.</p><p id="rev-msg" role="status" class="text-muted" style="font-size:0.8rem;"></p>';
+                    + '<p class="text-muted" style="font-size:0.75rem; margin-top:0.75rem;">Reviews cannot be edited or deleted. If one is abusive or false, report it and a HireNear moderator will decide.</p><p id="rev-msg" role="status" class="text-muted" style="font-size:0.8rem;"></p>';
                 const mb = document.getElementById('rev-more');
                 if (mb) mb.addEventListener('click', async () => { mb.disabled = true; try { const r = await window.localHireAPI.getReceivedReviews({ page: state.page + 1, limit: 5 }); state.items = state.items.concat(r.reviews); state.page = r.page; state.pages = r.pages; paint(); } catch (err) { mb.disabled = false; document.getElementById('rev-msg').textContent = 'Could not load more: ' + err.message; } });
             };
@@ -252,15 +252,15 @@
                     stat(s.availableBalance, 'Available balance', x.payoutRail === 'NONE' ? 'Confirmed and owed to you; not yet transferred' : 'Confirmed, waiting to be paid out'),
                     stat(s.pendingSettlements, 'Pending settlements', 'Customer paid, waiting for confirmation or payout'),
                     `<div class="pay-stat"><b>${s.completedJobs}</b><span>Completed jobs</span><small>Confirmed by the customer</small></div>`,
-                    stat(s.platformCommission, 'Platform commission', 'Deducted by LocalHire'),
+                    stat(s.platformCommission, 'Platform commission', 'Deducted by HireNear'),
                     stat(s.refundAdjustments, 'Refund adjustments', 'Earnings reduced by refunds'),
                     stat(s.paidOut, 'Paid out', 'Settled to your bank by the payment provider')
                 ];
                 if (s.onHold > 0) cards.push(stat(s.onHold, 'On hold', 'Dispute under review'));
-                if (s.failedPayouts > 0) cards.push(stat(s.failedPayouts, 'Failed payouts', 'LocalHire has been alerted'));
+                if (s.failedPayouts > 0) cards.push(stat(s.failedPayouts, 'Failed payouts', 'HireNear has been alerted'));
 
                 const rail = x.payoutRail === 'NONE'
-                    ? `<div class="pay-note info"><b>How you get paid.</b> LocalHire records exactly what you have earned, but automatic bank payouts are <b>not switched on</b> for this platform yet. "Available balance" is confirmed money that is owed to you; nothing here is shown as paid until a payout has really happened. Contact LocalHire support to arrange settlement.</div>`
+                    ? `<div class="pay-note info"><b>How you get paid.</b> HireNear records exactly what you have earned, but automatic bank payouts are <b>not switched on</b> for this platform yet. "Available balance" is confirmed money that is owed to you; nothing here is shown as paid until a payout has really happened. Contact HireNear support to arrange settlement.</div>`
                     : `<div class="pay-note ${x.payoutAccount.status === 'ACTIVATED' ? 'ok' : 'warn'}" id="payout-account-note"><b>Payout account:</b> ${e(({ NOT_STARTED: 'not set up yet', CREATED: 'submitted', UNDER_REVIEW: 'under review by Razorpay', NEEDS_CLARIFICATION: 'more information needed', ACTIVATED: 'active', SUSPENDED: 'suspended' })[x.payoutAccount.status] || x.payoutAccount.status)}${x.payoutAccount.bankLast4 ? ` · bank account ending ${e(x.payoutAccount.bankLast4)}` : ''}
                         ${x.payoutAccount.status !== 'ACTIVATED' ? '<br>Customers cannot pay for your bookings until your payout account is active.' : ''}
                         <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">${x.payoutAccount.status !== 'ACTIVATED' ? '<button type="button" class="pay-btn primary sm" id="payout-setup">Set up payouts</button>' : ''}${x.payoutAccount.status !== 'NOT_STARTED' ? '<button type="button" class="pay-btn ghost sm" id="payout-refresh">Refresh status</button>' : ''}</div></div>`;
@@ -286,7 +286,7 @@
                 const f = (id, label, ph, extra = '') => `<label class="pay-field"><span>${label}</span><input id="po-${id}" ${extra} placeholder="${ph}" autocomplete="off"><small class="pay-sub" id="po-${id}-e" style="color:#b42318" role="alert"></small></label>`;
                 const dlg = P.dialog(`<button class="pay-x" type="button" aria-label="Close" data-x>&times;</button>
                     <h3 id="pay-title">Set up payouts</h3>
-                    <p class="pay-sub">These details go to Razorpay to create your payout account. LocalHire does not store your PAN or full bank account number.</p>
+                    <p class="pay-sub">These details go to Razorpay to create your payout account. HireNear does not store your PAN or full bank account number.</p>
                     ${f('legalName', 'Full legal name', 'As on your PAN')}${f('pan', 'PAN', 'ABCDE1234F', 'maxlength="10"')}${f('phone', 'Mobile number', '10-digit number', 'inputmode="numeric"')}
                     ${f('street', 'Street address', 'House / street')}${f('city', 'City', '')}${f('state', 'State', '')}${f('postalCode', 'PIN code', '6 digits', 'inputmode="numeric" maxlength="6"')}
                     ${f('accountNumber', 'Bank account number', '', 'inputmode="numeric"')}${f('ifsc', 'IFSC', 'HDFC0001234', 'maxlength="11"')}${f('beneficiaryName', 'Account holder name', '')}

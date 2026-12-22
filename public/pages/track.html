@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Track booking | LocalHire</title>
+    <title>Track booking | HireNear</title>
     <meta name="theme-color" content="#5b3df5">
     <link rel="stylesheet" href="../css/marketplace.css">
     <link rel="stylesheet" href="../css/comm.css">
@@ -153,7 +153,7 @@
                 <div class="tk-chips"><span class="tk-chip info">${E(STATUS_LABEL[view.status] || view.status)}</span></div>${stepper()}</div>
               ${freshnessBanner()}
               ${showMap && (view.destination || view.location) ? '<div id="tk-map" class="tk-map" role="region" aria-label="Map showing your position and the customer\'s location"></div>' : ''}
-              <div class="tk-card">${gps}${s && s.lastError ? `<div class="tk-msg" role="alert">${E(s.lastError.message)}</div>` : ''}${permission === 'denied' ? '<div class="tk-msg" role="alert">Location is blocked for LocalHire in this browser. Allow it in your browser settings (the lock icon beside the address bar), then reload this page.</div>' : ''}
+              <div class="tk-card">${gps}${s && s.lastError ? `<div class="tk-msg" role="alert">${E(s.lastError.message)}</div>` : ''}${permission === 'denied' ? '<div class="tk-msg" role="alert">Location is blocked for HireNear in this browser. Allow it in your browser settings (the lock icon beside the address bar), then reload this page.</div>' : ''}
                 <div class="tk-ctrl">${controls}</div><div id="tk-msg" class="tk-msg" role="alert" hidden></div></div>
               <div class="tk-row"><a class="cm-btn ghost tk-link" href="chat.html?booking=${encodeURIComponent(view.bookingId)}">Message customer</a><a class="cm-btn ghost tk-link" href="my-jobs.html?booking=${encodeURIComponent(view.bookingId)}">Booking details</a></div>`;
         };

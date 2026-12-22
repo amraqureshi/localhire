@@ -89,7 +89,7 @@ window.localHireAPI = {
     } catch (err) {
       console.warn('[API Client] Backend unavailable. No mock authentication is created for failed login attempts.');
       clearAuthState();
-      return { success: false, message: 'Unable to reach the LocalHire server.' };
+      return { success: false, message: 'Unable to reach the HireNear server.' };
     }
   },
 
@@ -110,7 +110,7 @@ window.localHireAPI = {
     } catch (err) {
       console.warn('[API Client] Backend unavailable. Registration did not create a mock authenticated session.');
       clearAuthState();
-      return { success: false, message: 'Unable to reach the LocalHire server.' };
+      return { success: false, message: 'Unable to reach the HireNear server.' };
     }
   },
 
@@ -125,7 +125,7 @@ window.localHireAPI = {
       const data = await res.json();
       return { ...data, success: Boolean(res.ok && data.success) };
     } catch (err) {
-      return { success: false, message: 'Unable to reach the LocalHire server.' };
+      return { success: false, message: 'Unable to reach the HireNear server.' };
     }
   },
 
@@ -160,7 +160,7 @@ window.localHireAPI = {
       return { success: false, message: data.message || 'Google sign-in could not be completed.' };
     } catch (err) {
       clearAuthState();
-      return { success: false, message: 'Unable to reach the LocalHire server.' };
+      return { success: false, message: 'Unable to reach the HireNear server.' };
     }
   },
 
@@ -322,7 +322,7 @@ window.localHireAPI = {
       return { success: false, message: data.message || 'Unable to load addresses.' };
     } catch (err) {
       console.warn('[API Client] Backend unavailable while loading saved addresses.');
-      return { success: false, message: 'Unable to reach the LocalHire server.' };
+      return { success: false, message: 'Unable to reach the HireNear server.' };
     }
   },
 
@@ -340,7 +340,7 @@ window.localHireAPI = {
       return { success: false, message: data.message || 'Address could not be saved.' };
     } catch (err) {
       console.warn('[API Client] Backend unavailable while creating address.');
-      return { success: false, message: 'Unable to reach the LocalHire server.' };
+      return { success: false, message: 'Unable to reach the HireNear server.' };
     }
   },
 
@@ -358,7 +358,7 @@ window.localHireAPI = {
       return { success: false, message: data.message || 'Address could not be updated.' };
     } catch (err) {
       console.warn('[API Client] Backend unavailable while updating address.');
-      return { success: false, message: 'Unable to reach the LocalHire server.' };
+      return { success: false, message: 'Unable to reach the HireNear server.' };
     }
   },
 
@@ -375,7 +375,7 @@ window.localHireAPI = {
       return { success: false, message: data.message || 'Default address could not be updated.' };
     } catch (err) {
       console.warn('[API Client] Backend unavailable while updating default address.');
-      return { success: false, message: 'Unable to reach the LocalHire server.' };
+      return { success: false, message: 'Unable to reach the HireNear server.' };
     }
   },
 
@@ -392,7 +392,7 @@ window.localHireAPI = {
       return { success: false, message: data.message || 'Address could not be deleted.' };
     } catch (err) {
       console.warn('[API Client] Backend unavailable while deleting address.');
-      return { success: false, message: 'Unable to reach the LocalHire server.' };
+      return { success: false, message: 'Unable to reach the HireNear server.' };
     }
   },
 
@@ -676,7 +676,7 @@ window.localHireAPI = {
       if (res.ok) return { success: true, message: data.message, bookingId: data.bookingId || null };
       return { success: false, message: data.message || 'Could not accept this quote.' };
     } catch (err) {
-      return { success: false, message: 'Could not reach LocalHire. Please try again.' };
+      return { success: false, message: 'Could not reach HireNear. Please try again.' };
     }
   },
 
@@ -695,7 +695,7 @@ window.localHireAPI = {
       return { success: false, message: data.message || 'Unable to send message.' };
     } catch (err) {
       console.warn('[API Client] Backend unavailable while sending message.');
-      return { success: false, message: 'Unable to reach the LocalHire server.' };
+      return { success: false, message: 'Unable to reach the HireNear server.' };
     }
   },
 
@@ -711,7 +711,7 @@ window.localHireAPI = {
       return { success: false, messages: [], message: data.message || 'Unable to load chat history.' };
     } catch (err) {
       console.warn('[API Client] Backend unavailable while loading messages.');
-      return { success: false, messages: [], message: 'Unable to reach the LocalHire server.' };
+      return { success: false, messages: [], message: 'Unable to reach the HireNear server.' };
     }
   },
 
@@ -727,7 +727,7 @@ window.localHireAPI = {
       return { success: false, conversations: [], message: data.message || 'Unable to load conversations.' };
     } catch (err) {
       console.warn('[API Client] Backend unavailable while loading conversations.');
-      return { success: false, conversations: [], message: 'Unable to reach the LocalHire server.' };
+      return { success: false, conversations: [], message: 'Unable to reach the HireNear server.' };
     }
   },
 
@@ -744,7 +744,7 @@ window.localHireAPI = {
       return { success: false, message: data.message };
     } catch (err) {
       console.warn('[API Client] Error marking conversation as read:', err.message);
-      return { success: false, message: 'Unable to reach the LocalHire server.' };
+      return { success: false, message: 'Unable to reach the HireNear server.' };
     }
   },
 
@@ -760,7 +760,7 @@ window.localHireAPI = {
       return { success: false, message: data.message || 'User not found.' };
     } catch (err) {
       console.warn('[API Client] Error fetching chat user info:', err.message);
-      return { success: false, message: 'Unable to reach the LocalHire server.' };
+      return { success: false, message: 'Unable to reach the HireNear server.' };
     }
   },
 
@@ -773,7 +773,7 @@ window.localHireAPI = {
     } catch (err) {
       if (err.status) return { success: false, status: err.status, code: err.data && err.data.code, message: err.message };
       console.warn('[API Client] Could not reach the server to save the review:', err);
-      return { success: false, message: 'Unable to reach the LocalHire server. Your review was not saved.' };
+      return { success: false, message: 'Unable to reach the HireNear server. Your review was not saved.' };
     }
   },
 

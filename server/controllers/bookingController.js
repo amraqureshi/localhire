@@ -574,8 +574,8 @@ async function notifyStatusChange({ previousStatus, previousArrived, status, upd
       await toCustomer('BOOKING_CANCELLED', 'Booking cancelled by the professional', `${workerName} cancelled this booking.${refundNote}`);
     } else {
       await Promise.all([
-        toCustomer('BOOKING_CANCELLED', 'Booking cancelled by LocalHire support', `This booking was cancelled by LocalHire support.${refundNote}`),
-        toWorker('BOOKING_CANCELLED', 'Booking cancelled by LocalHire support', 'This booking was cancelled by LocalHire support.')
+        toCustomer('BOOKING_CANCELLED', 'Booking cancelled by HireNear support', `This booking was cancelled by HireNear support.${refundNote}`),
+        toWorker('BOOKING_CANCELLED', 'Booking cancelled by HireNear support', 'This booking was cancelled by HireNear support.')
       ]);
     }
   }

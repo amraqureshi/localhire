@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Find professionals | LocalHire</title>
+    <title>Find professionals | HireNear</title>
     <meta name="theme-color" content="#5b3df5">
     <link rel="stylesheet" href="../css/marketplace.css">
     <link rel="stylesheet" href="../css/comm.css">
@@ -131,7 +131,7 @@
             $('#page-title').textContent = state.q ? `Results for “${state.q}”` : (name || 'All professionals');
             $('#crumb-current').textContent = name || (state.q ? 'Search' : 'Services');
             $('#page-sub').textContent = cat && cat.description ? cat.description : '';
-            document.title = `${name || (state.q ? state.q : 'Find professionals')} | LocalHire`;
+            document.title = `${name || (state.q ? state.q : 'Find professionals')} | HireNear`;
             $('#map-link').href = 'search.html' + (state.q || name ? '?q=' + encodeURIComponent(state.q || name) : '');
         };
 

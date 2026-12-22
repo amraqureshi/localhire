@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Search | LocalHire</title>
+    <title>Search | HireNear</title>
     <link rel="stylesheet" href="../css/style.css">
     <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
@@ -348,8 +348,9 @@
 
                 const filtered = (workers || []).filter(w => {
                     const matchQ = !filterQ || (w.name.toLowerCase().includes(filterQ) || (w.skills && w.skills.some(s => s.toLowerCase().includes(filterQ))) || (w.category && w.category.toLowerCase().includes(filterQ)));
-                    const matchCat = filterCat === '' || w.category === filterCat;
-                    const matchPrice = filterPrice == 1500 || (w.hourlyRate || 0) <= filterPrice;
+                    const matchCat = filterCat === '' || w.category === filterCat || (Array.isArray(w.additionalCategories) && w.additionalCategories.includes(filterCat));
+                    const price = w.startingPrice ?? w.hourlyRate ?? 0;
+                    const matchPrice = filterPrice == 1500 || price <= filterPrice;
 
                     return matchQ && matchCat && matchPrice;
                 });

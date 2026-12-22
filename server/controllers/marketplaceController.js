@@ -3,7 +3,7 @@
 // can hide them; nothing is invented to fill space.
 const { Prisma } = require('@prisma/client');
 const prisma = require('../config/prisma');
-const { parseDiscoveryQuery, buildConditions } = require('../services/workerDiscovery');
+const { parseDiscoveryQuery, buildConditions, getPostgisSchema } = require('../services/workerDiscovery');
 const { realAvatarUrl } = require('../services/avatar');
 
 const escapeLike = (value) => `%${String(value).replace(/[\\%_]/g, '\\$&')}%`;
@@ -30,7 +30,8 @@ exports.getHome = async (req, res) => {
 
     // Workers a customer could actually find right now (verified + available [+ within radius]) per category,
     // counting both a worker's primary and additional categories once each.
-    const where = Prisma.join(buildConditions({ ...p, category: null, tokens: [] }), ' AND ');
+    const postgisSchema = p.lat !== null ? await getPostgisSchema() : 'extensions';
+    const where = Prisma.join(buildConditions({ ...p, category: null, tokens: [] }, new Date(), postgisSchema), ' AND ');
     const counts = await prisma.$queryRaw`
       WITH eligible AS (SELECT wp."id" AS pid, wp."primaryCategoryId" AS cid ${FROM} WHERE ${where})
       SELECT t.cid AS "categoryId", count(*)::int AS "workers" FROM (

@@ -79,7 +79,7 @@
       : esc(initials(worker.name));
     return `<span class="lh-av" style="width:${s}px;height:${s}px;font-size:${Math.round(s * 0.36)}px">${inner}</span>`;
   };
-  LH.verifiedBadge = () => `<span class="lh-verified" title="Identity and documents verified by LocalHire">${CHECK}Verified</span>`;
+  LH.verifiedBadge = () => `<span class="lh-verified" title="Identity and documents verified by HireNear">${CHECK}Verified</span>`;
   LH.hasRating = (w) => Number(w.reviewsCount) > 0 && w.rating !== null && w.rating !== undefined && Number(w.rating) > 0;
   LH.ratingHtml = (w) => LH.hasRating(w)
     ? `<span class="lh-rating">${STAR}${Number(w.rating).toFixed(1)}<small>(${Number(w.reviewsCount)} ${Number(w.reviewsCount) === 1 ? 'review' : 'reviews'})</small></span>`
@@ -361,7 +361,7 @@
     target.innerHTML = `
       <a class="lh-skip" href="#main">Skip to content</a>
       <header class="lh-header"><div class="lh-container lh-header-inner">
-        <a class="lh-logo" href="${homeHref}" aria-label="LocalHire home"><span class="lh-logo-mark">${ui('shield')}</span><span class="lh-logo-text">Local<span>Hire</span></span></a>
+        <a class="lh-logo" href="${homeHref}" aria-label="HireNear home"><span class="lh-logo-mark">${ui('shield')}</span><span class="lh-logo-text">Hire<span>Near</span></span></a>
         ${isCustomer ? `<button class="lh-loc-pill" type="button" id="lh-loc-btn" aria-haspopup="dialog" aria-label="Service location: ${esc(locLabel)}. Change location">
           ${ui('pin')}<span class="lh-loc-text"><small>Service location</small><strong id="lh-loc-label">${esc(locLabel)}</strong></span></button>` : '<span style="flex:1"></span>'}
         <div class="lh-header-actions">

@@ -130,7 +130,7 @@ const viewFor = ({ booking, role, now = Date.now() }) => {
     paused: Boolean(sharing && mem && (mem.status === 'STALE' || mem.workerConnected === false)), // worker's page closed / connection lost / paused
     location: loc, lastUpdated: updatedAt, freshness: fresh,
     distanceKm, distanceNote: distanceKm !== null ? 'Straight-line distance, not driving distance.' : null,
-    eta: null, etaNote: 'Arrival time estimates are not available: LocalHire has no routing service configured.',
+    eta: null, etaNote: 'Arrival time estimates are not available: HireNear has no routing service configured.',
     worker: { id: booking.worker.id, name: booking.worker.name, avatarUrl: booking.worker.avatarUrl || null, profession: (booking.worker.workerProfile && booking.worker.workerProfile.primaryCategory && booking.worker.workerProfile.primaryCategory.name) || 'Service professional' }
   };
   if (role === 'Customer') view.destination = dest; // the customer's own address, to show their pin

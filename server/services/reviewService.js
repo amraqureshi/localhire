@@ -194,7 +194,7 @@ const listForWorker = async (workerId, query) => {
       const report = r.reports[0] || null;
       const base = { id: r.id, createdAt: r.createdAt, state: r.status === 'HIDDEN' ? 'HIDDEN' : report && report.status === 'OPEN' ? 'REPORTED' : 'PUBLISHED' };
       return r.status === 'HIDDEN'
-        ? { ...base, hiddenNote: 'LocalHire removed this review after moderation. It no longer counts towards your rating.' }
+        ? { ...base, hiddenNote: 'HireNear removed this review after moderation. It no longer counts towards your rating.' }
         : { ...base, rating: r.rating, comment: r.comment, reviewerName: reviewerLabel(r.customer && r.customer.name), report: report ? { status: report.status, reason: report.reason, createdAt: report.createdAt } : null, canReport: !report };
     }),
     total, page, pages: Math.max(1, Math.ceil(total / limit)), summary, openReports

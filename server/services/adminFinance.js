@@ -86,7 +86,7 @@ const summarise = async (range) => {
     netServiceValue: R(t.serviceGross - t.serviceRefunded),
     platformFeesCollected: R(t.feesCollected), platformFeesRefunded: R(t.feesRefunded), platformFeesNet: R(feesNet),
     taxesCollected: R(t.taxCollected), taxesRefunded: R(t.taxRefunded), taxesNet: R(taxNet),
-    taxNote: 'Tax on the platform fee is collected for the tax authority. It is not LocalHire revenue.',
+    taxNote: 'Tax on the platform fee is collected for the tax authority. It is not HireNear revenue.',
     // LocalHire's own money
     commission: {
       configuredRatePercent: rates.workerCommissionPercent,
@@ -115,7 +115,7 @@ const summarise = async (range) => {
       netCashReceived: R(netCash),
       paidOutToWorkers: R(byStatus.PAID.paise),
       stillHeldByLocalHire: R(netCash - byStatus.PAID.paise),
-      note: 'Money received from customers less refunds less payouts already completed. It covers the outstanding worker liability, LocalHire revenue (earned and pending), and taxes held.'
+      note: 'Money received from customers less refunds less payouts already completed. It covers the outstanding worker liability, HireNear revenue (earned and pending), and taxes held.'
     },
     reconciliation: {
       netCashReceived: R(netCash),

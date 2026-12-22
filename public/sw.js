@@ -10,8 +10,8 @@ const safeUrl = (u) => (typeof u === 'string' && u.startsWith('/') && !u.startsW
 
 self.addEventListener('push', (event) => {
   let data = {};
-  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { title: 'LocalHire', body: event.data ? event.data.text() : '' }; }
-  const title = String(data.title || 'LocalHire').slice(0, 100);
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { title: 'HireNear', body: event.data ? event.data.text() : '' }; }
+  const title = String(data.title || 'HireNear').slice(0, 100);
   event.waitUntil((async () => {
     // If the person is already looking at LocalHire, the in-app notification is enough: do not also pop a system one.
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });

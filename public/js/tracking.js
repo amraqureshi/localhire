@@ -70,7 +70,7 @@
   const geoError = (err) => {
     const code = err && err.code === 1 ? 'denied' : err && err.code === 3 ? 'timeout' : err && err.code === 'unsupported' ? 'unsupported' : 'unavailable';
     const message = {
-      denied: 'Location permission was denied. Allow location for LocalHire in your browser settings (the lock icon beside the address bar), then try again.',
+      denied: 'Location permission was denied. Allow location for HireNear in your browser settings (the lock icon beside the address bar), then try again.',
       timeout: 'Your device did not return a location in time. Check that GPS / location services are on and try again.',
       unavailable: 'Your device could not determine its location. Check that GPS / location services are switched on.',
       unsupported: 'This browser cannot share location.'

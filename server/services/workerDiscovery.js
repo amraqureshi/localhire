@@ -11,6 +11,27 @@ const AVAILABILITY = ['any', 'today', 'now'];
 const MAX_LIMIT = 100;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
+// PostGIS is installed in the `extensions` schema by migration 20261031000000_worker_location_postgis,
+// while Prisma's connection search_path is `public`. Resolve the actual schema once so raw PostGIS
+// types and functions work regardless of search_path (or if PostGIS lives in `public`).
+let postgisSchemaPromise = null;
+const getPostgisSchema = () => {
+  if (!postgisSchemaPromise) {
+    postgisSchemaPromise = prisma.$queryRaw`
+      SELECT n.nspname AS schema
+      FROM pg_extension e
+      JOIN pg_namespace n ON n.oid = e.extnamespace
+      WHERE e.extname = 'postgis'
+      LIMIT 1`
+      .then((rows) => {
+        const schema = Array.isArray(rows) && rows[0] && typeof rows[0].schema === 'string' ? rows[0].schema : 'extensions';
+        return /^[A-Za-z_][A-Za-z0-9_]*$/.test(schema) ? schema : 'extensions';
+      })
+      .catch(() => 'extensions');
+  }
+  return postgisSchemaPromise;
+};
+
 // The price a customer is quoted up front: hourly rate, else the visit/starting charge.
 const EFFECTIVE_PRICE = Prisma.sql`COALESCE(NULLIF(wp."hourlyRate", 0), NULLIF(wp."inspectionFee", 0))`;
 
@@ -86,19 +107,20 @@ const tokenCondition = (token) => {
   )`;
 };
 
-const buildConditions = (p, now = new Date()) => {
+const buildConditions = (p, now = new Date(), postgisSchema = 'extensions') => {
+  const pg = Prisma.raw(postgisSchema);
   const freshSince = new Date(now.getTime() - FRESH_MS);
   const c = [
     Prisma.sql`wl."isAvailable" = true`,
     Prisma.sql`wl."sharingEnabled" = true`,
-    Prisma.sql`wl."lastLocationUpdate" >= ${freshSince}`,
+    Prisma.sql`wl."lastLocationUpdate" >= (${freshSince}::timestamptz AT TIME ZONE 'UTC')`,
     Prisma.sql`u."isActive" = true`,
     Prisma.sql`u."role" = 'WORKER'`,
     Prisma.sql`wp."verificationStatus" = 'VERIFIED'` // approved identity verification: non-negotiable
   ];
   if (p.lat !== null) {
     c.push(Prisma.sql`wl."location" IS NOT NULL`);
-    c.push(Prisma.sql`ST_DWithin(wl."location", ST_SetSRID(ST_MakePoint(${p.lng}, ${p.lat}), 4326)::geography, ${p.radiusKm * 1000})`);
+    c.push(Prisma.sql`${pg}.ST_DWithin(wl."location", ${pg}.ST_SetSRID(${pg}.ST_MakePoint(${p.lng}, ${p.lat}), 4326)::${pg}.geography, ${p.radiusKm * 1000})`);
   }
   if (p.category) {
     const cat = p.category.toLowerCase();
@@ -135,9 +157,11 @@ const FROM = Prisma.sql`FROM "WorkerLocation" wl
 
 // Returns { total, rows: [{ workerProfileId, distanceKm }] } already ordered and paged. Worker coordinates are deliberately not selected.
 const discover = async (p) => {
-  const where = Prisma.join(buildConditions(p), ' AND ');
+  const schema = p.lat !== null ? await getPostgisSchema() : 'extensions';
+  const pg = Prisma.raw(schema);
+  const where = Prisma.join(buildConditions(p, new Date(), schema), ' AND ');
   const distance = p.lat !== null
-    ? Prisma.sql`ST_Distance(wl."location", ST_SetSRID(ST_MakePoint(${p.lng}, ${p.lat}), 4326)::geography) / 1000.0`
+    ? Prisma.sql`${pg}.ST_Distance(wl."location", ${pg}.ST_SetSRID(${pg}.ST_MakePoint(${p.lng}, ${p.lat}), 4326)::${pg}.geography) / 1000.0`
     : Prisma.sql`NULL::double precision`;
   const [countRow] = await prisma.$queryRaw`SELECT count(*)::int AS "total" ${FROM} WHERE ${where}`;
   const rows = await prisma.$queryRaw`
@@ -152,4 +176,4 @@ const discover = async (p) => {
 // cannot be used to triangulate a worker's position.
 const approximateDistanceKm = (km) => (km === null || km === undefined ? null : Math.max(0.5, Math.ceil(Number(km) * 2) / 2));
 
-module.exports = { parseDiscoveryQuery, discover, approximateDistanceKm, buildConditions, EFFECTIVE_PRICE, FRESH_MS };
+module.exports = { parseDiscoveryQuery, discover, approximateDistanceKm, buildConditions, getPostgisSchema, EFFECTIVE_PRICE, FRESH_MS };

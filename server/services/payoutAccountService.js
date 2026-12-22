@@ -57,7 +57,7 @@ const validate = (d = {}) => {
 const providerFailure = (e, step) => {
   console.error(`[PayoutAccount] ${step} failed:`, e.status, e.code, e.message);
   if (e.routeNotEnabled) {
-    return new PaymentError(503, 'Razorpay Route is not enabled for this LocalHire merchant account yet, so payout accounts cannot be created. The platform owner must have Route activated by Razorpay.', 'ROUTE_NOT_ENABLED');
+    return new PaymentError(503, 'Razorpay Route is not enabled for this HireNear merchant account yet, so payout accounts cannot be created. The platform owner must have Route activated by Razorpay.', 'ROUTE_NOT_ENABLED');
   }
   return new PaymentError(e.status && e.status < 500 ? 422 : 502, `Razorpay rejected the ${step}: ${e.message}`, 'PROVIDER_REJECTED');
 };
